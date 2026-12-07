@@ -1,25 +1,19 @@
-function Result = do_REN_calculations_v3(data_x,data_y,alt_opt)
+function Result = Relative_entropy_calculations(data_x,data_y,PDE)
+%% This a function to calculate relative entropy 
+%% PDE = probability distribution estimators
 %% Choosing alternative option for measuring propability distribution
-switch alt_opt
-    case "10_Bin_PD"
-        p_x = histcounts(data_x,10,'Normalization','probability') + eps;
-        %p_x = p_x./sum(p_x);
-        p_y = histcounts(data_y,10,'Normalization','probability') + eps;
-        %p_y = p_x./sum(p_y);
-    case "100_Bin_PD"
-        p_x = histcounts(data_x,100,'Normalization','probability') + eps;
-        %p_x = p_x./sum(p_x);
-        p_y = histcounts(data_y,100,'Normalization','probability') + eps;
-        %p_y = p_x./sum(p_y);
-    case "KSD_PD"
+switch PDE
+    case "10_Bin_PD" % 10-bin histogram
+        p_x = histcounts(data_x,10,'Normalization','probability')
+        p_y = histcounts(data_y,10,'Normalization','probability')
+    case "100_Bin_PD" % 100-bin histogram
+        p_x = histcounts(data_x,100,'Normalization','probability')
+        p_y = histcounts(data_y,100,'Normalization','probability')
+    case "KSD_PD" % Kernel distribution estimators
         [p_x,~] = ksdensity(data_x,'NumPoints',100);
         p_x = p_x./sum(p_x);
-        %p_x = p_x + eps;
-        %p_x = (p_x)./sum(p_x);
         [p_y,~] = ksdensity(data_y,'NumPoints',100);
         p_y = p_y./sum(p_y);
-        %p_y = p_y + eps;
-        %p_y = (p_y)./sum(p_y);
 end
 %% calculating REN variants
 REN_x = sum(p_x.*(log2(p_x)-log2(p_y)),'omitnan');
